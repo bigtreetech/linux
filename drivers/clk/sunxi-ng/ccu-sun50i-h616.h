@@ -28,10 +28,13 @@
 #define CLK_PLL_VIDEO2_4X	14
 #define CLK_PLL_VE		15
 #define CLK_PLL_DE		16
-#define CLK_PLL_AUDIO_HS	17
+
+/* PLL_AUDIO_HS exported for the audio hub */
+
 #define CLK_PLL_AUDIO_1X	18
 #define CLK_PLL_AUDIO_2X	19
-#define CLK_PLL_AUDIO_4X	20
+
+/* PLL_AUDIO_4X exported for the audio hub */
 
 /* CPUX clock exported for DVFS */
 

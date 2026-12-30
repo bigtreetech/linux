@@ -94,25 +94,16 @@ static int sunxi_ahub_dai_set_pll(struct snd_soc_dai *dai,
        }
        clk_info = &ahub_info->clk_info;
 
-       if (freq_in > 24576000) {
-               //if (clk_set_parent(clk_info->clk_module, clk_info->clk_pllx4)) {
-               //      SND_LOG_ERR(HLOG, "set parent of clk_module to pllx4 failed\n");
-               //      return -EINVAL;
-               //}
-
-               if (clk_set_rate(clk_info->clk_pll, freq_in)) {
-                       SND_LOG_ERR(HLOG, "freq : %u pllx4 clk unsupport\n", freq_in);
-                       return -EINVAL;
-               }
-       } else {
-               //if (clk_set_parent(clk_info->clk_module, clk_info->clk_pll)) {
-               //      SND_LOG_ERR(HLOG, "set parent of clk_module to pll failed\n");
-               //      return -EINVAL;
-               //}
-               if (clk_set_rate(clk_info->clk_pll, freq_in)) {
-                       SND_LOG_ERR(HLOG, "freq : %u pll clk unsupport\n", freq_in);
-                       return -EINVAL;
-               }
+       /*
+        * The sigma-delta table of pll-audio-hs lists real output rates, but
+        * the CCU driver applies a fixed post-divider of 2 on top, so the clock
+        * framework sees half of the real rate. Ask for half as well: otherwise
+        * no table entry matches and the PLL runs without sigma-delta, off the
+        * exact audio rate.
+        */
+       if (clk_set_rate(clk_info->clk_pll, freq_in / 2)) {
+               SND_LOG_ERR(HLOG, "freq : %u pll clk unsupport\n", freq_in);
+               return -EINVAL;
        }
        if (clk_set_rate(clk_info->clk_module, freq_out / 2)) {
                SND_LOG_ERR(HLOG, "freq : %u module clk unsupport\n", freq_out);
@@ -286,7 +277,7 @@ static int sunxi_ahub_dai_set_bclk_ratio(struct snd_soc_dai *dai, unsigned int r
 
        regmap_update_bits(regmap, SUNXI_AHUB_I2S_CLKD(tdm_num),
                           0xf << I2S_CLKD_BCLKDIV,
-                          (bclk_ratio - 2) << I2S_CLKD_BCLKDIV);
+                          bclk_ratio << I2S_CLKD_BCLKDIV);
 
        return 0;
 }
