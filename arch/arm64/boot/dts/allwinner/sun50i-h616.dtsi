@@ -241,8 +241,8 @@
 			compatible = "allwinner,sunxi-snd-plat-ahub_dam";
 			reg = <0x05097000 0x1000>;
 			resets = <&ccu RST_BUS_AUDIO_HUB>;
-			clocks = <&ccu CLK_AUDIO_CODEC_1X>,
-					<&ccu CLK_AUDIO_CODEC_4X>,
+			clocks = <&ccu CLK_PLL_AUDIO_HS>,
+					<&ccu CLK_PLL_AUDIO_4X>,
 					<&ccu CLK_AUDIO_HUB>,
 					<&ccu CLK_BUS_AUDIO_HUB>;
 			clock-names = "clk_pll_audio",
